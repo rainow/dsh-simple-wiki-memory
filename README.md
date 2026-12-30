@@ -10,9 +10,9 @@
 
 基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）原生 `dsh-agent-instructions`（AGENTS.md）机制的自维护持久记忆系统。无 RAG、无向量库、无运行时 LLM 调用。
 
-> 当前版本 **v0.4.0**（2026-11-05）· [更新记录](#更新记录) · English: [README.en.md](README.en.md)
+> 当前版本 **v0.4.1**（2026-12-30）· [更新记录](#更新记录) · English: [README.en.md](README.en.md)
 
-**0.2.0 之后改了什么**（如果你上次装的是 0.2.0）：给**每个技能**加一个 md 文档，记录它的偏好与踩坑——与 skill 同名，调这个 skill 时自动读，索引不膨胀；规则从六条升到七条（写入判据 / 出错即回报 / 记录规范 / 安全红线）。**0.4.0 起归属判据改为「读它的那一刻你在干什么」**：调用工具时用的 → `skills/`，改造 / 升级 / 排障时读的 → `reference/`。已适配 DSH **0.2.2-rc.1**。
+**0.2.0 之后改了什么**（如果你上次装的是 0.2.0）：给**每个技能**加一个 md 文档，记录它的偏好与踩坑——与 skill 同名，调这个 skill 时自动读，索引不膨胀；规则从六条升到七条（写入判据 / 出错即回报 / 记录规范 / 安全红线）。**0.4.0 起归属判据改为「读它的那一刻你在干什么」**：调用工具时用的 → `skills/`，改造 / 升级 / 排障时读的 → `reference/`。已适配 DSH **0.4.0-rc.2**。
 
 ## 30 秒上手
 
@@ -75,9 +75,10 @@ dsh plugin --profile web add dsh-simple-wiki-memory
 
 ## 兼容性
 
-- 已用 DSH **0.2.2-rc.1**（next 频道最新）实测：源码对照 + 官方兼容性判定函数 + 冒烟测试全通过；兼容 0.1.0-rc.7 起全部 0.1.x / 0.2.x 发布线（含 0.2.1-rc.x、0.2.2-rc.1 与 0.2.2-alpha）。
-- 0.2.2 的两处变化不影响本插件：`agent/pre-step` 载荷**追加** `modelSelection`（决策形状不变），`dsh-agent-instructions` 的字节预算改为**按链**（用户全局 / 项目）各计——本插件只用 `~/.dsh/AGENTS.md` 一条链，仍是 64KB。
-- `engines.dsh` = `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.3.0-0`。DSH 0.2+ 会据此阻止不满足要求的版本安装 / 激活；0.3.x 未声明（届时需升级 DSWM，或 `dsh plugin allow-version` 临时豁免）。
+- 已用 DSH **0.4.0-rc.2**（latest）与 **0.3.0-rc.4**（本机运行版）实测：源码对照 + 官方兼容性判定函数 + 冒烟测试全通过；兼容 0.1.0-rc.7 起全部 0.1.x / 0.2.x / 0.3.x / 0.4.x 发布线（含 0.2.2-rc.x、0.3.0-rc.x、0.4.0-rc.x 与各 alpha）。
+- 0.3.0 / 0.4.0 没有改动本插件用到的运行时面：`agent/pre-step` 载荷与决策形状、`session/event` + `turn/end`、`createUserMessage`、`dsh-agent-instructions`、bundle patch 的 `insert` 均未变；`ctx.on(..., { prepend: true })` 的对象写法在 cordis 4.2 / 4.3 继续可用（0.4.0 只移除了布尔简写，本插件本来就用对象写法）。
+- 只改了一处类型声明：0.4.0-alpha.3 起 `MessageSourceMap` 的合并目标从 `@deepseek-ai/dsh-llm` 改为 `@deepseek-ai/dsh-llm/types`（纯类型检查，运行时不变；该子路径 0.1.x 起就存在）。
+- `engines.dsh` = `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.5.0-0`。DSH 0.2+ 会据此阻止不满足要求的版本安装 / 激活；0.5.x 暂未声明（届时需升级 DSWM，或 `dsh plugin allow-version` 临时豁免）。
 - 依赖 DSH 原生 `dsh-agent-instructions`（`dsh-base` bundle 默认启用）；部署若禁用它，记忆不会注入。
 
 ## 安装
@@ -141,6 +142,13 @@ node --check lib/index.js
 </details>
 
 ## 更新记录
+
+### v0.4.1（2026-12-30）— 适配 DSH 0.3.x / 0.4.x
+
+- 放宽 `engines.dsh` 到 `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.5.0-0`。DSWM 0.4.0 在 DSH 0.3.0-rc.4 上被拒加载（`engines.dsh` 上界还是 `<0.3.0-0`），本版修复。
+- 实测 DSH **0.3.0-rc.4**（本机运行版）与 **0.4.0-rc.2**（latest）：源码对照 + 官方兼容性判定函数 + 冒烟测试全通过。运行时面没有变化——`agent/pre-step` 载荷与决策、`session/event` + `turn/end`、`createUserMessage`、`dsh-agent-instructions`、bundle patch `insert` 均兼容；`ctx.on(..., { prepend: true })` 的对象写法在 cordis 4.2 / 4.3 继续可用（0.4.0 只移除了布尔简写）。
+- 类型声明跟随 0.4.0-alpha.3 的迁移：`MessageSourceMap` 合并目标改为 `@deepseek-ai/dsh-llm/types`（只影响 TS 类型检查；该子路径 0.1.x 起已存在）。
+- `peerDependencies` 补 `^0.3.0-alpha.1 || ^0.4.0-alpha.1` 两条发布线。
 
 ### v0.4.0（2026-11-05）— 归属判据换轴（规则 v3）
 

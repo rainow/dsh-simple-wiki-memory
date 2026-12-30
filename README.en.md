@@ -10,9 +10,9 @@ So the **index never grows with your memory count, and never grows with your too
 
 Built on DSH's native `dsh-agent-instructions` (AGENTS.md) mechanism.
 
-> Current version **v0.4.0** (2026-11-05) · [Changelog](#changelog) · 中文: [README.md](README.md)
+> Current version **v0.4.1** (2026-12-30) · [Changelog](#changelog) · 中文: [README.md](README.md)
 
-**What changed since 0.2.0** (if you are still on 0.2.0): every skill now gets its own markdown file for its preferences and gotchas — named after the skill, read automatically when that skill is used, so the index does not grow; the rules grew from six to seven (placement test / report-on-mismatch / lean recording / secrets red line). **From 0.4.0 the placement test is "what are you doing when you read it"**: runtime facts → `skills/`, patch / upgrade / troubleshooting notes → `reference/`. Verified against DSH **0.2.2-rc.1**.
+**What changed since 0.2.0** (if you are still on 0.2.0): every skill now gets its own markdown file for its preferences and gotchas — named after the skill, read automatically when that skill is used, so the index does not grow; the rules grew from six to seven (placement test / report-on-mismatch / lean recording / secrets red line). **From 0.4.0 the placement test is "what are you doing when you read it"**: runtime facts → `skills/`, patch / upgrade / troubleshooting notes → `reference/`. Verified against DSH **0.4.0-rc.2**.
 
 ## Quick start
 
@@ -75,9 +75,10 @@ Backed by the **lean-recording rules** (v0.3.0): the delete test ("would removin
 
 ## Compatibility
 
-- Verified against DSH **0.2.2-rc.1** (latest on the `next` channel): source review + the official compatibility evaluator + smoke tests all pass; compatible with every 0.1.x / 0.2.x release line from 0.1.0-rc.7 (including 0.2.1-rc.x, 0.2.2-rc.1 and 0.2.2-alpha).
-- Two 0.2.2 changes do not affect this plugin: `agent/pre-step` **adds** `modelSelection` to its payload (decision shape unchanged), and `dsh-agent-instructions` now budgets **per chain** (user-global / project) — this plugin uses only the single `~/.dsh/AGENTS.md` chain, still 64KB.
-- `engines.dsh` = `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.3.0-0`. DSH 0.2+ uses it to block installation / activation of versions outside the range; 0.3.x is not declared yet (upgrade DSWM then, or exempt temporarily with `dsh plugin allow-version`).
+- Verified against DSH **0.4.0-rc.2** (`latest`) and **0.3.0-rc.4** (the locally running build): source review + the official compatibility evaluator + smoke tests all pass; compatible with every 0.1.x / 0.2.x / 0.3.x / 0.4.x release line from 0.1.0-rc.7 (including 0.2.2-rc.x, 0.3.0-rc.x, 0.4.0-rc.x and the alphas).
+- 0.3.0 / 0.4.0 changed none of the runtime surfaces this plugin uses: the `agent/pre-step` payload and decision shape, `session/event` + `turn/end`, `createUserMessage`, `dsh-agent-instructions` and the bundle patch `insert` are unchanged; `ctx.on(..., { prepend: true })` keeps working on cordis 4.2 / 4.3 (0.4.0 only removed the boolean shorthand, which this plugin never used).
+- One type-only change: since 0.4.0-alpha.3 the `MessageSourceMap` merge target is `@deepseek-ai/dsh-llm/types` instead of `@deepseek-ai/dsh-llm` (no runtime change; the subpath has existed since 0.1.x).
+- `engines.dsh` = `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.5.0-0`. DSH 0.2+ uses it to block installation / activation of versions outside the range; 0.5.x is not declared yet (upgrade DSWM then, or exempt temporarily with `dsh plugin allow-version`).
 - Depends on DSH's native `dsh-agent-instructions` (enabled by default in the `dsh-base` bundle); if your deployment disables it, memory will not be injected.
 
 ## Install
@@ -141,6 +142,13 @@ This is not a bug — it is the deliberate design of anchored modes (anchor the 
 </details>
 
 ## Changelog
+
+### v0.4.1 (2026-12-30) — DSH 0.3.x / 0.4.x compatibility
+
+- Widened `engines.dsh` to `>=0.1.0-rc.7 <0.2.0-0 || >=0.2.0-rc.1 <0.5.0-0`. DSWM 0.4.0 was refused on DSH 0.3.0-rc.4 (its `engines.dsh` upper bound was still `<0.3.0-0`); this release fixes that.
+- Verified on DSH **0.3.0-rc.4** (the locally running build) and **0.4.0-rc.2** (`latest`): source review + the official compatibility evaluator + smoke tests all pass. No runtime surface changed — `agent/pre-step` payload and decision, `session/event` + `turn/end`, `createUserMessage`, `dsh-agent-instructions` and bundle patch `insert` all remain compatible; `ctx.on(..., { prepend: true })` holds on cordis 4.2 / 4.3 (0.4.0 only removed the boolean shorthand).
+- Type declaration follows the 0.4.0-alpha.3 move: `MessageSourceMap` now merges into `@deepseek-ai/dsh-llm/types` (type checking only; the subpath has existed since 0.1.x).
+- `peerDependencies` gained the `^0.3.0-alpha.1 || ^0.4.0-alpha.1` lines.
 
 ### v0.4.0 (2026-11-05) — placement test pivoted (rules v3)
 
